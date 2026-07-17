@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
-const socket = io("https://chatappbackend-1-2sfv.onrender.com"); // Replace with your backend URL
+const socket = io("https://chatappbackend-1-1v86.onrender.com"); // Replace with your backend URL
 
 function App() {
   const [username, setUsername] = useState("");
