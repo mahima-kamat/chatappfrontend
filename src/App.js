@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 
-const socket = io("https://chatappbackend-3il5.onrender.com");
+const socket = io("https://chatappbackend-1-2sfv.onrender.com"); // Replace with your backend URL
 
 function App() {
   const [username, setUsername] = useState("");
@@ -13,7 +13,7 @@ function App() {
 
   const socketRef = useRef(false);
 
-  // Join room
+  // Join Room
   const joinRoom = () => {
     if (!username || !roomId) return;
 
@@ -21,9 +21,9 @@ function App() {
     setJoined(true);
   };
 
-  // Send message
+  // Send Message
   const sendMessage = () => {
-    if (!message) return;
+    if (!message.trim()) return;
 
     socket.emit("send-message", {
       roomId,
@@ -34,7 +34,7 @@ function App() {
     setMessage("");
   };
 
-  // Receive messages
+  // Receive Messages
   useEffect(() => {
     if (socketRef.current) return;
     socketRef.current = true;
@@ -49,57 +49,97 @@ function App() {
   }, []);
 
   return (
-    <div style={{ padding: 20 }}>
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
       {!joined ? (
-        <div>
-          <h2>Join Chat</h2>
+        <div className="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
+          <h1 className="text-3xl font-bold text-center text-blue-600 mb-8">
+            Join Chat
+          </h1>
 
           <input
-            placeholder="Username"
+            type="text"
+            placeholder="Enter Username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            className="w-full border rounded-lg p-3 mb-4 outline-none focus:ring-2 focus:ring-blue-500"
           />
-
-          <br /><br />
 
           <input
-            placeholder="Room ID"
+            type="text"
+            placeholder="Enter Room ID"
             value={roomId}
             onChange={(e) => setRoomId(e.target.value)}
+            className="w-full border rounded-lg p-3 mb-6 outline-none focus:ring-2 focus:ring-blue-500"
           />
 
-          <br /><br />
-
-          <button onClick={joinRoom}>Join Chat</button>
+          <button
+            onClick={joinRoom}
+            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition"
+          >
+            Join Chat
+          </button>
         </div>
       ) : (
-        <div>
-          <h2>Room: {roomId}</h2>
+        <div className="bg-white shadow-xl rounded-xl w-full max-w-3xl h-[80vh] flex flex-col">
 
-          {/* Chat Box */}
-          <div
-            style={{
-              height: 300,
-              border: "1px solid black",
-              overflowY: "scroll",
-              padding: 10,
-            }}
-          >
-            {messages.map((msg, i) => (
-              <p key={msg._id || i}>
-                <b>{msg.sender}:</b> {msg.message}
+          {/* Header */}
+          <div className="bg-blue-600 text-white px-6 py-4 rounded-t-xl">
+            <h2 className="text-xl font-semibold">Room: {roomId}</h2>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-5 bg-gray-100">
+            {messages.length === 0 ? (
+              <p className="text-center text-gray-500 mt-10">
+                No messages yet...
               </p>
-            ))}
+            ) : (
+              messages.map((msg, i) => (
+                <div
+                  key={msg._id || i}
+                  className={`mb-3 flex ${
+                    msg.sender === username
+                      ? "justify-end"
+                      : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`px-4 py-2 rounded-xl max-w-xs ${
+                      msg.sender === username
+                        ? "bg-blue-500 text-white"
+                        : "bg-white border"
+                    }`}
+                  >
+                    <p className="font-semibold text-sm">{msg.sender}</p>
+                    <p>{msg.message}</p>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
 
           {/* Input */}
-          <input
-            placeholder="Type message"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
+          <div className="border-t p-4 flex gap-3">
+            <input
+              type="text"
+              placeholder="Type your message..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="flex-1 border rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  sendMessage();
+                }
+              }}
+            />
 
-          <button onClick={sendMessage}>Send</button>
+            <button
+              onClick={sendMessage}
+              className="bg-blue-600 text-white px-6 rounded-lg hover:bg-blue-700"
+            >
+              Send
+            </button>
+          </div>
         </div>
       )}
     </div>
